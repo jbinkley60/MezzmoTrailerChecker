@@ -18,13 +18,13 @@ A utility to help you manage your Mezzmo local trailer files.
 - Automatically move trailers to designated location (i.e. NAS, local disk etc.)
 - Option for automatically <a href="https://github.com/Conceiva/MezzmoKodiPlugin/wiki/Managing-Your-Library#metadata-locking">locking the Mezzmo metadata</a> to avoid overriding trailer information
 - Option for how many movies to check in each batch run of the Mezzmo Trailer Checker (1-20)
-- Option to limit how many trailers per movie (1-100)
+- Option to limit how many trailers per movie (1-200)
 - Option to order trailers by size
 - Option for supporting prefer <a href="https://github.com/Conceiva/MezzmoKodiPlugin/wiki/Movie-Trailers#prefer-local-trailers">local trailer capability</a> to allow You Tube trailers for Mezzmo web interface
 - Option to automatically adjust / standardize trailer frame rates
 - Option to automatically adjust trailer audio level
 - Option to set output trailer output format to mp4 or mkv and perform <a href="https://github.com/jbinkley60/MezzmoTrailerChecker/wiki/Running-Mezzmo-Trailer-Checker#adjusting-formats">bulk adjustments</a> to current local trailers
-- Hardware encoding acceleration to improve speed
+- Hardware encoding acceleration (Nvidia, AMD, and Intel) to improve speed
 - Option to prefer official trailers
 - Option for only local trailers
 - Option to only download TMDB YouTube trailers and ignore clips, featurettes, shorts etc...

@@ -1,3 +1,10 @@
+0.0.32 12/26/2026
+
+- Added a newer version of FFMPEG and added support for AMD and Intel GPU HW encoding.  This
+can be enabled in the config file.
+- Increased maximum trailer count per movie to 200 to handle newer videos with lots of trailer 
+entries on You Tube.
+
 0.0.31 11/3/2026
 
 - Significant rewrite of the You Tube formats parser to handle additional trailer

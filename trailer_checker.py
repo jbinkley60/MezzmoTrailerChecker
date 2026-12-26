@@ -17,10 +17,10 @@ totcount = bdcount = gdcount = mvcount = nontrcount = 0
 trlcount = skipcount = longcount = 0
 
 movie_url = 'https://api.themoviedb.org/3/movie/{}?'
-headers = {'User-Agent': 'Mezzmo Trailer Checker 0.0.31'}
+headers = {'User-Agent': 'Mezzmo Trailer Checker 0.0.32'}
 tmdb_key = 'a6898792995042896256585082db0842'
 
-version = 'version 0.0.31'
+version = 'version 0.0.32'
 
 sysarg1 = sysarg2 = sysarg3 = sysarg4 = ''
 
@@ -71,8 +71,8 @@ def getConfig():
         data = fileh.readline()                                        # Get number of trailers per movie
         datad = data.split('#')                                        # Remove comments
         trfetchcount = datad[0].strip().rstrip("\n")                   # cleanup unwanted characters
-        if int(trfetchcount) > 100:
-            trfetchcount = 100                                          # Max trailer per movie is 100
+        if int(trfetchcount) > 200:
+            trfetchcount = 200                                          # Max trailer per movie is 200
 
         data = fileh.readline()                                        # Get trailer max resolution
         datae = data.split('#')                                        # Remove comments
@@ -994,7 +994,7 @@ def checkiTrailer(imdb_id, meztitle):                      # Find IMDB trailer U
         baseurl = 'https://tv-api.com/en/API/Trailer/'
 
         conn = http.client.HTTPSConnection("tv-api.com", 443)
-        headers = {'User-Agent': 'Mezzmo Trailer Checker 0.0.31'}
+        headers = {'User-Agent': 'Mezzmo Trailer Checker 0.0.32'}
         req = '/en/API/Trailer/' + imdbky + '/' + imdb_id
         reqnew = urllib.parse.quote(req)
         encoded = urllib.parse.urlencode(headers)
@@ -1274,6 +1274,7 @@ def getDuration(trailerfile, checktr=''):         # Get trailer duration from ff
     try:
 
         global tr_config
+        #print('Checking duration of trailer file: ' + trailerfile)
         maxdur = int(tr_config['maxdur'])         # Get maximum duration to keep
 
         if '&' in trailerfile:                    # Invalid name for ffpmeg processing
@@ -1300,13 +1301,14 @@ def getDuration(trailerfile, checktr=''):         # Get trailer duration from ff
             if rpos > 0 and found == 1:                
                 dataa = data[x].split('x')
                 if '.mp4' in trailerfile:
-                    vres_text = dataa[2][:4].strip(',').strip()
-                    hres_text = dataa[1][len(dataa[1])-4:len(dataa[1])].strip()
+                    vres_text = dataa[3][:4].strip(',').strip()
+                    hres_text = dataa[2][len(dataa[2])-4:len(dataa[2])].strip()
                 elif '.mkv' in trailerfile:
                     vres_text = dataa[1][:4].strip(',').strip()
                     hres_text = dataa[0][len(dataa[0])-4:len(dataa[0])].strip()
                 found += 1       
                 #print(hres_text + ' ' + vres_text + ' ' + trailerfile)
+                #print(str(dataa))
                 fpspos = data[x].rfind('fps')      # Find fps
                 if fpspos > 0:
                     trfps_text = data[x][fpspos-6:fpspos-1].strip()
@@ -1325,9 +1327,10 @@ def getDuration(trailerfile, checktr=''):         # Get trailer duration from ff
                 else:
                     vres_text = 360
             #print('Length of file is: ' + str(len(data)) + ' ' + str(x) + ' ' + str(rpos) + ' ' + str(fpos) + ' ' + trailerfile)
-        if trfps_text != '0' and maxdur > duration:    # Check for frame rate and audio adjustments
-            trfps_text = convertTrailer(trailerfile, trfps_text, checktr)             
 
+
+        if trfps_text != '0' and maxdur > duration:    # Check for frame rate and audio adjustments
+            trfps_text = convertTrailer(trailerfile, trfps_text, checktr)    
         if found == 0: 
             duration = 0
             hres_text = '0'
@@ -1377,8 +1380,13 @@ def convertTrailer(trailerfile, trfps, checktr=''):  # Adjust frame rate and aud
                 genLog(mgenlog)
                 print(mgenlog)
 
-            if hwenc.lower() in ['nevc']:                                   # nVidia HW encoding
-                frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_nvenc -filter:v fps=" + trfrate + " -y converted.mp4 >nul 2>nul"
+            if hwenc.lower() in ['nevc', 'amd', 'intel']:                             # HW encoding
+                if hwenc.lower() == 'nevc':
+                    frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_nvenc -filter:v fps=" + trfrate + " -y converted.mp4 >nul 2>nul"
+                elif hwenc.lower() == 'amd':
+                    frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_amf -filter:v fps=" + trfrate + " -y converted.mp4 >nul 2>nul"
+                elif hwenc.lower() == 'intel':
+                    frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_qsv -filter:v fps=" + trfrate + " -y converted.mp4 >nul 2>nul"
                 genLog(frcommand)
                 os.system(frcommand)
                 filestat = os.stat('./converted.mp4')
@@ -1412,9 +1420,16 @@ def convertTrailer(trailerfile, trfps, checktr=''):  # Adjust frame rate and aud
                 genLog(mgenlog)
                 print(mgenlog)
             volvl = str(float(audiolvl)/100)
-            if hwenc.lower() in ['nevc']:                                   # nVidia HW encoding
-                frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_nvenc -filter:v fps=" + trfrate +    \
-                "-filter:a volume=" + volvl + " -y converted.mp4 >nul 2>nul"
+            if hwenc.lower() in ['nevc', 'amd', 'intel']:                           # HW encoding
+                if hwenc.lower() == 'nevc':
+                    frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_nvenc -filter:v fps=" + trfrate +    \
+                    "-filter:a volume=" + volvl + " -y converted.mp4 >nul 2>nul"
+                elif hwenc.lower() == 'amd':
+                    frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_amf -filter:v fps=" + trfrate +    \
+                    "-filter:a volume=" + volvl + " -y converted.mp4 >nul 2>nul"
+                elif hwenc.lower() == 'intel':
+                    frcommand = "ffmpeg -i " + trailerfile + " -c:v h264_qsv -filter:v fps=" + trfrate +    \
+                    "-filter:a volume=" + volvl + " -y converted.mp4 >nul 2>nul"
                 genLog(frcommand)
                 os.system(frcommand)         
                 filestat = os.stat('./converted.mp4')
@@ -1448,9 +1463,16 @@ def convertTrailer(trailerfile, trfps, checktr=''):  # Adjust frame rate and aud
                 genLog(mgenlog)
                 print(mgenlog)
             volvl = str(float(audiolvl)/100)
-            if hwenc.lower() in ['nevc']:                                   # nVidia HW encoding
-                frcommand = "ffmpeg -i " + trailerfile +  " -c:v h264_nvenc -filter:a volume=" \
-                + volvl + " -y converted.mp4 >nul 2>nul"
+            if hwenc.lower() in ['nevc', 'amd', 'intel']:                            # HW encoding
+                if hwenc.lower() == 'nevc':
+                    frcommand = "ffmpeg -i " + trailerfile +  " -c:v h264_nvenc -filter:a volume=" \
+                    + volvl + " -y converted.mp4 >nul 2>nul"
+                elif hwenc.lower() == 'amd':
+                    frcommand = "ffmpeg -i " + trailerfile +  " -c:v h264_amf -filter:a volume=" \
+                    + volvl + " -y converted.mp4 >nul 2>nul"
+                elif hwenc.lower() == 'intel':
+                    frcommand = "ffmpeg -i " + trailerfile +  " -c:v h264_qsv -filter:a volume=" \
+                    + volvl + " -y converted.mp4 >nul 2>nul"
                 genLog(frcommand)
                 os.system(frcommand)        
                 filestat = os.stat('./converted.mp4')
